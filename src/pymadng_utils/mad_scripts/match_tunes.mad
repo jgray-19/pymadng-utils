@@ -6,13 +6,13 @@ local damap, twiss, match in MAD
 local par2vec in MAD.gphys
 
 function match_tunes(knobs, X0, deltap, targets, info)
-  local map = damap { nv=6, np=2, mo=2, po=1, pn=knobs }
+  local map = damap { nv=6, np=2, mo=2, po=1, to=2, pn=knobs }
   map:set0(par2vec(X0))
   for _, k in ipairs(knobs) do MADX[k] = MADX[k] + map[k] end
   local ok, err = pcall(match, {
     command := twiss { sequence=loaded_sequence, method=6, observe=0, X0=map, deltap=deltap,
                        trkopt={ "mu1_1", "mu1_01", "mu2_1", "mu2_01" } },
-    jacobian = \t, _, J =>
+    jacobian = \t, _, J -> do
       local r = t[#t]
       assert(r.name == "$end", "match_tunes: $end must be observed")
       J:set(1, 1, r.mu1_1) J:set(1, 2, r.mu1_01) J:set(2, 1, r.mu2_1) J:set(2, 2, r.mu2_01)
