@@ -140,8 +140,8 @@ def test_interface_dp_pt_conversions_use_mad_ng_gphys(
 
     This must be MAD-NG's own conversion, not the Python one: only then does a
     converted ``deltap`` seed exactly what ``twiss{deltap=...}`` seeds itself.
-    The two implementations agree to ~1e-13, so the assertion is bit-exact
-    against gphys and merely close against the Python version.
+    Both use the cancellation-free formula (MAD-NG >= 1.2.0), so the assertion
+    is bit-exact against gphys and within 2 eps of the Python version.
 
     The inputs deliberately have full mantissas, which also makes this fail if
     the value is interpolated into the MAD chunk as a formatted literal instead
@@ -153,10 +153,7 @@ def test_interface_dp_pt_conversions_use_mad_ng_gphys(
     expected = interface.mad.recv()
 
     assert interface.dp2pt(dp) == expected
-    # ... and it is genuinely not the Python implementation.
-    python_value = physics_dp2pt(dp, interface.beta)
-    assert interface.dp2pt(dp) != python_value
-    assert interface.dp2pt(dp) == pytest.approx(python_value, rel=1e-12)
+    assert interface.dp2pt(dp) == pytest.approx(physics_dp2pt(dp, interface.beta), rel=4e-16)
 
 
 @pytest.mark.parametrize("dp", AWKWARD_DELTAPS, ids=AWKWARD_DELTAPS_LABELS)
@@ -167,7 +164,7 @@ def test_dp_pt_conversion_inputs_cross_the_pipe_bit_exactly(
 
     Recovers the input from the conversion output: ``pt2dp`` is the analytic
     inverse of ``dp2pt``, so the recovered value can only land within
-    ~1e-13 of the original if the original arrived intact. A ``%.10e``-style
+    a few eps of the original if the original arrived intact. A ``%.10e``-style
     interpolation into the MAD chunk truncates ~6 digits and is caught here,
     while the earlier bit-exact comparisons cannot see it for round inputs.
     """
@@ -175,7 +172,7 @@ def test_dp_pt_conversion_inputs_cross_the_pipe_bit_exactly(
 
     recovered = interface.pt2dp(interface.dp2pt(dp))
 
-    assert recovered == pytest.approx(dp, rel=1e-12), (
+    assert recovered == pytest.approx(dp, rel=1e-15), (
         f"input mangled in transport: {recovered!r} from {dp!r}"
     )
 
