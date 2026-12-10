@@ -60,9 +60,9 @@ def _build_multipole_attrs(max_order: int) -> dict[str, MultipoleInfo]:
 
 
 MULTIPOLE_ATTRS = _build_multipole_attrs(MAX_MULTIPOLE)
-MISALIGN_ATTRS = frozenset({"dx", "dy", "ds"})
+MISALIGN_ATTRS = frozenset({"dx", "dy", "dz"})
 # Absolute, non-multipole element fields set directly (see the ``else`` branch
-# of ``set_magnet_strengths``): unlike ``dx``/``dy``/``ds`` these are not part of the
+# of ``set_magnet_strengths``): unlike ``dx``/``dy``/``dz`` these are not part of the
 # element's ``misalign`` table in MAD-NG.
 DIRECT_FIELD_ATTRS = frozenset({"tilt", "volt", "lag", "freq"})
 
@@ -392,7 +392,7 @@ for i, f in ipairs(found) do
   old[i] = elm.name
 end
 local replaced = loaded_sequence:replace(new, {{ list = old }})
-for _, elm in ipairs(new) do MADX[elm.name] = elm end ! Replace in the madx environment for later reference
+for _, elm in ipairs(new) do MADX[elm.name] = elm end -- Replace in the madx environment for later reference
 {self.py_name}:send({{"ok", replaced and #replaced or 0}}, true)
 """)
         status, detail = self.mad.recv()
@@ -428,7 +428,7 @@ for _, elm in ipairs(new) do MADX[elm.name] = elm end ! Replace in the madx envi
         after_marker = self.accelerator.acd_marker_name("after")
 
         self.mad.send(f"""
-{self.py_name}:send(loaded_sequence['{element_name}'] and 1 or 0, true) ! 0 or nil?
+{self.py_name}:send(loaded_sequence['{element_name}'] and 1 or 0, true) -- 0 or nil?
         """)
         if not bool(self.mad.recv()):
             raise ValueError(f"Could not find element: {element_name}")
@@ -1055,7 +1055,7 @@ loaded_sequence:replace({{marker '__custom_marker__' {{at = acd_location}}}}, "{
         self.mad.send(f"""
 local hackicker, vackicker in MAD.element
 
-! Do a twiss and replace the ac_bet values for the kickers
+-- Do a twiss and replace the ac_bet values for the kickers
 local tws = twiss{{sequence=loaded_sequence, deltap={deltap:.16e}}}
 local betx = tws['__custom_marker__'].beta11
 local bety = tws['__custom_marker__'].beta22
