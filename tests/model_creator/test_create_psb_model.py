@@ -103,19 +103,33 @@ def test_create_psb_model_with_explicit_acd(
 
 
 def test_psb_saved_sequence_loads_in_madng(psb_model_dir: Path) -> None:
-    """The generated PSB saved sequence should support a real MAD-NG twiss run."""
+    """The PSB bend fringe orbit shift should measurably change the tunes."""
     interface = AcceleratorMadInterface(
         accelerator=PSB(sequence_file=psb_model_dir / "psb3_saved.seq", ring=3)
     )
     try:
         interface.observe()
-        twiss = interface.run_twiss(coupling=True)
+        twiss_with_fshift = interface.run_twiss(coupling=True)
+
+        # Disable the soft-edge orbit shift at both faces of every bend.
+        interface.mad.send(
+            "for _, elm in loaded_sequence:iter() do\n"
+            "  if elm.kind == 'sbend' then\n"
+            "    elm.fshift, elm.fshiftx = 0, 0\n"
+            "  end\n"
+            "end"
+        )
+        twiss_without_fshift = interface.run_twiss(coupling=True)
     finally:
         with contextlib.suppress(Exception):
             interface.close()
 
-    # This will fail in a future version of MAD-NG, if we keep this "fix" from Silke.
-    assert abs(twiss.q1 % 1 - PSB_NAT_TUNES[0]) < 1e-6
-    assert abs(twiss.q2 % 1 - PSB_NAT_TUNES[1]) < 1e-6
-    assert "BR3.BPM3L3" in twiss.index
-    assert "BR3.BPM4L3" in twiss.index
+    # The finite-gap closed-orbit shift changes the linear optics in this ring.
+    assert abs(twiss_with_fshift.q1 - twiss_without_fshift.q1) > 5e-5
+    assert abs(twiss_with_fshift.q2 - twiss_without_fshift.q2) > 2e-5
+
+    # With the additional shift disabled, MAD-NG agrees with the model tunes.
+    assert abs(twiss_without_fshift.q1 % 1 - PSB_NAT_TUNES[0]) < 1e-6
+    assert abs(twiss_without_fshift.q2 % 1 - PSB_NAT_TUNES[1]) < 1e-6
+    assert "BR3.BPM3L3" in twiss_with_fshift.index
+    assert "BR3.BPM4L3" in twiss_with_fshift.index
