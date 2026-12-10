@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the package is alpha and the API may change in any release.
 
+## [0.0.3]
+
+### Changed
+- Require `pymadng>=1.0.0` and update the MAD-NG scripts for v1.2.0 syntax and behaviour.
+- Use `dz` for magnet misalignment strengths instead of `ds`.
+- Update momentum-conversion checks for the cancellation-free MAD-NG calculation.
+- Correct the documented misalignment fields and refresh testing configuration.
+
 ## [0.0.2]
 
 ### Added
