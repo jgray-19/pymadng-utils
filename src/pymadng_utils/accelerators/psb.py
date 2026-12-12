@@ -26,7 +26,6 @@ class PSB(Accelerator):
 
     BPM_PATTERN_TEMPLATE = "^BR{ring}%.BPM.*{ring}$"
     SEXTUPOLE_PATTERN = r"^BR%d+%.XNO.*"
-    QUADRUPOLE_FRINGE = True
 
     def __init__(
         self,

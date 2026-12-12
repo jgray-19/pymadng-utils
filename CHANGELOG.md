@@ -2,6 +2,15 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the package is alpha and the API may change in any release.
 
+## [0.0.5]
+
+### Added
+- `AcceleratorMadInterface.enable_quadrupole_fringe()`: hard-edge fringe on every quadrupole.
+- `AcceleratorMadInterface.disable_dipole_fshift()`: sets `fshift = fshiftx = 0` on all bends, with a warning.
+
+### Removed
+- `Accelerator.QUADRUPOLE_FRINGE` flag.
+
 ## [0.0.4]
 
 ### Added

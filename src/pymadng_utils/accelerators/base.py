@@ -20,8 +20,6 @@ class Accelerator(ABC):
     RBARC = False
     #: Set MAD-NG's ``option.nocharge`` before the beam is created.
     NOCHARGE = False
-    #: Track the quadrupoles with their hard-edge fringe.
-    QUADRUPOLE_FRINGE = False
     #: MAD-NG ``sequence.dir``: -1 runs the loaded sequence backwards.
     seq_dir = 1
 

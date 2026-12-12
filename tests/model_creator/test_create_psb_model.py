@@ -141,6 +141,7 @@ def test_psb_quadrupole_fringe_detunes_with_amplitude(psb_model_dir: Path) -> No
     interface = AcceleratorMadInterface(
         accelerator=PSB(sequence_file=psb_model_dir / "psb3_saved.seq", ring=3)
     )
+    interface.enable_quadrupole_fringe()
     track = (
         "local _, m = MAD.track{{sequence=loaded_sequence, save=false, "
         "X0={{x={a}, px=0, y={a}, py=0, t=0, pt=0}}}} py:send({{m[1].x, m[1].y}}, true)"
