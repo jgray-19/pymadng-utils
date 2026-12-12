@@ -24,6 +24,11 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+SET_QUADRUPOLE_FRINGE = (
+    "loaded_sequence:foreach(\\e -> do e.fringe = MAD.element.flags.fringe.mult end, "
+    "{select=\\e -> e.kind == 'quadrupole'})"
+)
+
 
 class MultipoleInfo(NamedTuple):
     """Where a multipole attribute lives in MAD-NG's ``knl``/``dknl`` (or skew) tables."""
@@ -185,6 +190,8 @@ class AcceleratorMadInterface:
             )
         self.mad.send(f"loaded_sequence = MADX.{self.accelerator.seq_name}")
         self.mad["SEQ_NAME"] = self.accelerator.seq_name
+        if self.accelerator.QUADRUPOLE_FRINGE:
+            self.mad.send(SET_QUADRUPOLE_FRINGE)
         self.mad.send("unshush()")
 
     def setup_beam(self) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 from typing import TYPE_CHECKING
 
+import numpy as np
 import pytest
 import tfs
 
@@ -133,3 +134,31 @@ def test_psb_saved_sequence_loads_in_madng(psb_model_dir: Path) -> None:
     assert abs(twiss_without_fshift.q2 % 1 - PSB_NAT_TUNES[1]) < 1e-6
     assert "BR3.BPM3L3" in twiss_with_fshift.index
     assert "BR3.BPM4L3" in twiss_with_fshift.index
+
+
+def test_psb_quadrupole_fringe_detunes_with_amplitude(psb_model_dir: Path) -> None:
+    """The hard-edge fringe is cubic: it moves a 5 mm particle, scaling with the amplitude cubed."""
+    interface = AcceleratorMadInterface(
+        accelerator=PSB(sequence_file=psb_model_dir / "psb3_saved.seq", ring=3)
+    )
+    track = (
+        "local _, m = MAD.track{{sequence=loaded_sequence, save=false, "
+        "X0={{x={a}, px=0, y={a}, py=0, t=0, pt=0}}}} py:send({{m[1].x, m[1].y}}, true)"
+    )
+
+    def one_turn(amplitude: float) -> np.ndarray:
+        interface.mad.send(track.format(a=amplitude))
+        return np.array(interface.mad.recv())
+
+    amplitudes = (2.5e-3, 5e-3)
+    with_fringe = [one_turn(a) for a in amplitudes]
+    interface.mad.send(
+        "for _, e in loaded_sequence:iter() do if e.kind == 'quadrupole' then e.fringe = 0 end end"
+    )
+    small, large = (
+        np.abs(on - one_turn(a)).max() for on, a in zip(with_fringe, amplitudes, strict=True)
+    )
+    interface.close()
+
+    assert large > 1e-6
+    assert large / small == pytest.approx(8, rel=0.1)

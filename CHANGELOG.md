@@ -2,6 +2,14 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the package is alpha and the API may change in any release.
 
+## [0.0.4]
+
+### Added
+- `Accelerator.QUADRUPOLE_FRINGE` flag; `True` for PSB.
+
+### Changed
+- PSB sequences track the quadrupoles with their hard-edge fringe.
+
 ## [0.0.3]
 
 ### Changed
