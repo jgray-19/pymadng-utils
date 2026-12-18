@@ -34,6 +34,7 @@ class PSB(Accelerator):
         kinetic_energy: float = PSB_FLAT_BOTTOM_GEV,
         bpm_pattern: str | None = None,
         particle: str = "proton",
+        quadrupole_fringe: bool = True,
         **kwargs,
     ) -> None:
         if ring is None:
@@ -47,6 +48,7 @@ class PSB(Accelerator):
             kinetic_energy=kinetic_energy,
             bpm_pattern=bpm_pattern or self.BPM_PATTERN_TEMPLATE.format(ring=ring),
             particle=particle,
+            quadrupole_fringe=quadrupole_fringe,
             **kwargs,
         )
 

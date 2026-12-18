@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the package is alpha and the API may change in any release.
 
+## [0.0.6]
+
+### Added
+- `Accelerator(quadrupole_fringe=..., dipole_fshift=...)`: applied by every MAD interface after the sequence loads. `PSB` defaults `quadrupole_fringe=True`.
+
 ## [0.0.5]
 
 ### Added
