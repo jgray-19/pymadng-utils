@@ -115,6 +115,10 @@ class AcceleratorMadInterface:
         except BaseException:
             self.mad.close()
             raise
+        if accelerator.quadrupole_fringe:
+            self.enable_quadrupole_fringe()
+        if not accelerator.dipole_fshift:
+            self.disable_dipole_fshift()
         self.beta: float = self.mad.loaded_sequence.beam.beta
 
     def __repr__(self) -> str:

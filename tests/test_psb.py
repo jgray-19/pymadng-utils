@@ -84,7 +84,9 @@ def test_accelerator_repr_and_str_default_behaviour(tmp_path: Path) -> None:
         "particle='proton', "
         "energy=2.1882720881599997, "
         "beta=0.903412239922737, "
-        "bpm_pattern='^BPM'"
+        "bpm_pattern='^BPM', "
+        "quadrupole_fringe=False, "
+        "dipole_fshift=True"
         ")"
     )
     assert str(accel) == (

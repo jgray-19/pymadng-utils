@@ -13,7 +13,9 @@ class Accelerator(ABC):
     """Machine descriptor consumed by the MAD-NG interfaces.
 
     Holds the sequence path, MAD sequence name, beam energy, BPM pattern, tune knobs and
-    integer tunes, and the AC-dipole element name.
+    integer tunes, and the AC-dipole element name. ``quadrupole_fringe`` (hard-edge fringe on
+    every quadrupole) and ``dipole_fshift`` (MAD-NG's dipole fringe orbit shift; ``False``
+    matches xsuite) are applied by every MAD interface right after the sequence is loaded.
     """
 
     #: MAD-X ``rbarc`` option used when loading the sequence (rbend length is the straight chord if True).
@@ -29,6 +31,8 @@ class Accelerator(ABC):
         kinetic_energy: float,
         bpm_pattern: str = "BPM",
         particle: str = "proton",
+        quadrupole_fringe: bool = False,
+        dipole_fshift: bool = True,
         **kwargs: Any,
     ) -> None:
         if kwargs:
@@ -40,6 +44,8 @@ class Accelerator(ABC):
         self.energy = self.kinetic_energy + particle_mass(self.particle)
         self.beta = beta_from_energy(self.energy, self.particle)
         self.bpm_pattern = str(bpm_pattern)
+        self.quadrupole_fringe = quadrupole_fringe
+        self.dipole_fshift = dipole_fshift
 
     def __repr__(self) -> str:
         """Return a developer-facing representation of public accelerator state."""
