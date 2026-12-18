@@ -163,3 +163,48 @@ def test_psb_quadrupole_fringe_detunes_with_amplitude(psb_model_dir: Path) -> No
 
     assert large > 1e-6
     assert large / small == pytest.approx(8, rel=0.1)
+
+
+def _quad_fringes(interface: AcceleratorMadInterface) -> set[int]:
+    interface.mad.send(
+        "local f = {} for _, e in loaded_sequence:iter() do "
+        "if e.kind == 'quadrupole' then f[#f + 1] = e.fringe end end py:send(f, true)"
+    )
+    return {int(v) for v in interface.mad.recv()}
+
+
+def test_psb_applies_quadrupole_fringe_on_load(psb_model_dir: Path) -> None:
+    """PSB defaults to quadrupole_fringe=True; every quadrupole carries the mult fringe flag."""
+    off = PSB(sequence_file=psb_model_dir / "psb3_saved.seq", ring=3, quadrupole_fringe=False)
+    on = PSB(sequence_file=psb_model_dir / "psb3_saved.seq", ring=3)
+    assert on.quadrupole_fringe is True
+    assert off.quadrupole_fringe is False
+    results = []
+    for acc in (on, off):
+        interface = AcceleratorMadInterface(accelerator=acc)
+        try:
+            results.append(_quad_fringes(interface))
+        finally:
+            interface.close()
+    on_flags, off_flags = results
+    assert len(on_flags) == 1 and on_flags != {0}
+    assert off_flags == {0}
+
+
+def test_psb_dipole_fshift_false_matches_model_tunes(psb_model_dir: Path) -> None:
+    """dipole_fshift=False reproduces the model tunes without any manual edit."""
+    interface = AcceleratorMadInterface(
+        accelerator=PSB(
+            sequence_file=psb_model_dir / "psb3_saved.seq",
+            ring=3,
+            quadrupole_fringe=False,
+            dipole_fshift=False,
+        )
+    )
+    try:
+        interface.observe()
+        twiss = interface.run_twiss(coupling=True)
+    finally:
+        interface.close()
+    assert abs(twiss.q1 % 1 - PSB_NAT_TUNES[0]) < 1e-6
+    assert abs(twiss.q2 % 1 - PSB_NAT_TUNES[1]) < 1e-6
