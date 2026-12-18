@@ -30,7 +30,9 @@ def test_lhc_repr_and_str_use_default_accelerator_behaviour(seq_b1: Path) -> Non
         "particle='proton', "
         "energy=6800.93827208816, "
         "beta=0.9999999904832221, "
-        "bpm_pattern='^BPM.*$'"
+        "bpm_pattern='^BPM.*$', "
+        "quadrupole_fringe=False, "
+        "dipole_fshift=True"
         ")"
     )
     assert str(accel) == (
