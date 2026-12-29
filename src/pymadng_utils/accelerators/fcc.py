@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from pymadng_utils.accelerators.base import Accelerator
-from pymadng_utils.physics import particle_mass
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,7 +38,7 @@ class FCC(Accelerator):
     def __init__(
         self,
         sequence_file: Path | str,
-        kinetic_energy: float | None = None,
+        energy: float | None = None,
         bpm_pattern: str = BPM_PATTERN,
         particle: str = "electron",
         mode: str = "z",
@@ -49,8 +48,7 @@ class FCC(Accelerator):
 
         Args:
             sequence_file: Path to the MAD-X sequence file (e.g. ``fccee_z.madx``)
-            kinetic_energy: Particle kinetic energy in GeV (default: the mode's beam energy
-                minus the particle mass)
+            energy: Total beam energy in GeV (default: the mode's beam energy)
             bpm_pattern: Pattern for selecting BPMs
             particle: Type of particle (default "electron"; MAD-NG runs with ``nocharge`` as the madx ignores the charge)
             mode: FCC-ee running mode, one of ``z``, ``w``, ``h``, ``t``
@@ -64,11 +62,7 @@ class FCC(Accelerator):
         self.mode = mode
         super().__init__(
             sequence_file=sequence_file,
-            kinetic_energy=(
-                FCC_ENERGY_GEV[mode] - particle_mass(particle)
-                if kinetic_energy is None
-                else kinetic_energy
-            ),
+            energy=FCC_ENERGY_GEV[mode] if energy is None else energy,
             bpm_pattern=bpm_pattern,
             particle=particle,
             **kwargs,

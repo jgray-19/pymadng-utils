@@ -33,7 +33,7 @@ An accelerator descriptor supplies the sequence name, particle, kinetic energy, 
    accelerator = LHC(
        beam=1,
        sequence_file=Path("lhcb1_saved.seq"),
-       kinetic_energy=6800.0,
+       energy=6800.0,
    )
 
    with AcceleratorMadInterface(accelerator) as interface:
@@ -41,7 +41,7 @@ An accelerator descriptor supplies the sequence name, particle, kinetic energy, 
        twiss = interface.run_twiss(coupling=True)
        print(twiss.headers["q1"], twiss.headers["q2"])
 
-For ``beam=2`` ``seq_dir`` is mandatory: ``-1`` runs the MAD-X beam-2 sequence backwards, ``1`` is the forward beam-4 tracking sequence (also named ``lhcb2``). ``kinetic_energy`` is expressed in GeV. The interface adds the particle rest mass before configuring MAD-NG's total beam energy. The sequence is translated on every load; ``load_sequence(cache_translation=True)`` writes a sibling ``.mad`` cache, which is unsafe for parallel loaders of the same sequence.
+For ``beam=2`` ``seq_dir`` is mandatory: ``-1`` runs the MAD-X beam-2 sequence backwards, ``1`` is the forward beam-4 tracking sequence (also named ``lhcb2``). ``LHC`` and ``FCC`` take ``energy``, the total beam energy in GeV; ``PSB`` takes ``kinetic_energy``. The sequence is translated on every load; ``load_sequence(cache_translation=True)`` writes a sibling ``.mad`` cache, which is unsafe for parallel loaders of the same sequence.
 
 ``run_twiss`` observes the selected elements by default and returns a DataFrame indexed by element name. Its ``pt`` convenience keyword uses MAD-NG's longitudinal coordinate directly and cannot be combined with ``X0`` or ``deltap``. A ``deltap`` given without an explicit ``X0`` is converted to ``pt`` by ``MAD.gphys.dp2pt`` on the loaded sequence's beam and seeded through that same path, so ``deltap=dp``, ``pt=interface.dp2pt(dp)``, and MAD-NG's native ``twiss{deltap=dp}`` are bit-identical. The conversions are not mutual inverses to the last bit, so convert once rather than round-tripping.
 

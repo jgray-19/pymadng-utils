@@ -22,9 +22,7 @@ if TYPE_CHECKING:
 @pytest.fixture(scope="function")
 def knob_interface_with_beam(seq_b1: Path):
     """Fixture that returns a KnobMadInterface with sequence loaded and beam set up."""
-    interface = KnobMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0)
-    )
+    interface = KnobMadInterface(accelerator=LHC(beam=1, sequence_file=seq_b1, energy=6800.0))
     yield interface
     # Suppress only expected cleanup-related errors to avoid hiding real bugs.
     with contextlib.suppress(AttributeError, RuntimeError):

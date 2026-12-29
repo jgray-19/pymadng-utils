@@ -32,7 +32,7 @@ def _capture_mad_output(seq_b1: Path, drive: Callable[[AcceleratorMadInterface],
     with tempfile.NamedTemporaryFile(mode="r", suffix=".txt", delete=False) as handle:
         log_path = handle.name
     iface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0),
+        accelerator=LHC(beam=1, sequence_file=seq_b1, energy=6800.0),
         stdout=log_path,
     )
     try:
@@ -90,9 +90,7 @@ def test_unshush_without_shush_is_noop(seq_b1: Path) -> None:
 
 def test_data_pipe_survives_shush(seq_b1: Path) -> None:
     """The pymadng data channel keeps working while output is muted."""
-    iface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0)
-    )
+    iface = AcceleratorMadInterface(accelerator=LHC(beam=1, sequence_file=seq_b1, energy=6800.0))
     try:
         iface.mad.send("shush()")
         iface.mad.send(f"{iface.py_name}:send(1 + 2)")

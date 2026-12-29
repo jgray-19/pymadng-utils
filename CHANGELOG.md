@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the package is alpha and the API may change in any release.
 
+## [0.0.7]
+
+### Changed
+- **Breaking:** `LHC` and `FCC` (and the `Accelerator` base) take `energy`, the total beam energy in GeV, instead of `kinetic_energy`. `PSB` still takes `kinetic_energy`.
+
 ## [0.0.6]
 
 ### Added

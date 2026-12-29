@@ -8,6 +8,7 @@ from pathlib import Path
 from pymadng_utils.accelerators.base import (
     Accelerator,
 )
+from pymadng_utils.physics import particle_mass
 
 PSB_FLAT_BOTTOM_GEV = 0.160
 
@@ -45,7 +46,7 @@ class PSB(Accelerator):
         self.ring = ring
         super().__init__(
             sequence_file=sequence_file,
-            kinetic_energy=kinetic_energy,
+            energy=float(kinetic_energy) + particle_mass(particle),
             bpm_pattern=bpm_pattern or self.BPM_PATTERN_TEMPLATE.format(ring=ring),
             particle=particle,
             quadrupole_fringe=quadrupole_fringe,
