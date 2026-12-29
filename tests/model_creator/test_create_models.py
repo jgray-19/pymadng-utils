@@ -5,7 +5,6 @@ import tfs
 from pymadng_utils.accelerators import LHC
 from pymadng_utils.mad.accelerator_mad_interface import AcceleratorMadInterface
 from pymadng_utils.model_creator.create_models import create_lhc_model
-from pymadng_utils.physics import PROTON_MASS_GEV
 
 
 @pytest.fixture
@@ -83,7 +82,7 @@ def test_create_lhc_models(beam, temp_model_dir, acc_models_path):
         accelerator=LHC(
             beam=beam,
             sequence_file=sequence_file,
-            kinetic_energy=total_energy - PROTON_MASS_GEV,
+            energy=total_energy,
             seq_dir=1,
         )
     )

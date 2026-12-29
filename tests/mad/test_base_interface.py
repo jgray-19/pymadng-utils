@@ -21,7 +21,7 @@ from pymadng_utils.mad.ac_kickers import (
     shift_ac_kicker_phase,
 )
 from pymadng_utils.mad.accelerator_mad_interface import AcceleratorMadInterface
-from pymadng_utils.physics import beta_from_energy
+from pymadng_utils.physics import beta_from_energy, particle_mass
 from pymadng_utils.physics import dp2pt as physics_dp2pt
 from tests.mad.helpers import (
     check_beam_setup,
@@ -43,7 +43,7 @@ class MissingSequenceLHC(LHC):
 def loaded_ac_interface_with_beam(seq_b1: Path):
     """Fixture that returns an AC-capable interface with sequence loaded and beam set up."""
     interface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0)
+        accelerator=LHC(beam=1, sequence_file=seq_b1, energy=6800.0)
     )
     yield interface
     interface.close()
@@ -52,7 +52,7 @@ def loaded_ac_interface_with_beam(seq_b1: Path):
 def test_init(seq_b1: Path) -> None:
     """Test initialization of AcceleratorMadInterface."""
     interface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0)
+        accelerator=LHC(beam=1, sequence_file=seq_b1, energy=6800.0)
     )
     check_interface_basic_init(interface, "py")
     interface.mad.send("a = 2")
@@ -79,7 +79,7 @@ def test_load_sequence_unknown_sequence_raises(seq_b1: Path) -> None:
         match=r"Sequence 'does_not_exist' not found in MAD file",
     ):
         AcceleratorMadInterface(
-            accelerator=MissingSequenceLHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0)
+            accelerator=MissingSequenceLHC(beam=1, sequence_file=seq_b1, energy=6800.0)
         )
 
 
@@ -92,14 +92,14 @@ def test_load_sequence_bad_file_raises(tmp_path: Path) -> None:
         ValueError,
         match=r"Sequence 'lhcb1' not found in MAD file",
     ):
-        AcceleratorMadInterface(
-            accelerator=LHC(beam=1, sequence_file=bad_sequence, kinetic_energy=6800.0)
-        )
+        AcceleratorMadInterface(accelerator=LHC(beam=1, sequence_file=bad_sequence, energy=6800.0))
 
 
 def test_setup_beam(loaded_interface: AcceleratorMadInterface) -> None:
     """Test beam parameters from the accelerator descriptor are applied."""
-    check_beam_setup(loaded_interface, particle="proton", kinetic_energy=6800.0)
+    check_beam_setup(
+        loaded_interface, particle="proton", kinetic_energy=6800.0 - particle_mass("proton")
+    )
 
 
 def test_beta_matches_python_and_mad_ng_calculations(
@@ -528,12 +528,15 @@ def test_twiss_pt_and_deltap_are_the_same_code_path(
 
 
 @pytest.mark.parametrize(
-    "kinetic_energy, expected_beta",
-    [(6800.0, 0.9999999904832221), (0.160, 0.5197529494)],
+    "energy, expected_beta",
+    [
+        (6800.0, (1 - (particle_mass("proton") / 6800.0) ** 2) ** 0.5),
+        (0.160 + particle_mass("proton"), 0.5197529494),
+    ],
     ids=["flat_top", "low_beta0"],
 )
 def test_twiss_deltap_moves_the_orbit_by_the_predicted_amount(
-    seq_b1: Path, kinetic_energy: float, expected_beta: float
+    seq_b1: Path, energy: float, expected_beta: float
 ) -> None:
     """A ``deltap`` must move the closed orbit by ``dx * dp2pt(deltap)``, and the
     residual must fall off as the offset squared.
@@ -556,7 +559,7 @@ def test_twiss_deltap_moves_the_orbit_by_the_predicted_amount(
     why (3) discriminates and why the flat-top case cannot.
     """
     interface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=kinetic_energy)
+        accelerator=LHC(beam=1, sequence_file=seq_b1, energy=energy)
     )
     try:
         assert interface.beta == pytest.approx(expected_beta, abs=1e-9)
@@ -613,7 +616,7 @@ def test_twiss_deltap_is_converted_to_pt_not_used_raw(seq_b1: Path) -> None:
     dropped, inverted, or wrong-beta conversion is only visible at low beta.
     """
     interface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=0.160)
+        accelerator=LHC(beam=1, sequence_file=seq_b1, energy=0.160 + particle_mass("proton"))
     )
     try:
         assert interface.beta == pytest.approx(0.5197, abs=1e-3)
@@ -715,7 +718,7 @@ def _run_match_tunes_capture_output(seq_b1, log_level: int) -> int:
     with tempfile.NamedTemporaryFile(mode="r", suffix=".txt", delete=False) as f:
         tmp_path = f.name
     iface = AcceleratorMadInterface(
-        accelerator=LHC(beam=1, sequence_file=seq_b1, kinetic_energy=6800.0),
+        accelerator=LHC(beam=1, sequence_file=seq_b1, energy=6800.0),
         stdout=tmp_path,
     )
     try:

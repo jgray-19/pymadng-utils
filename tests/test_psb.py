@@ -73,17 +73,17 @@ def test_accelerator_repr_and_str_default_behaviour(tmp_path: Path) -> None:
     sequence_file = tmp_path / "dummy.seq"
     accel = DummyAccelerator(
         sequence_file=sequence_file,
-        kinetic_energy=1.25,
+        energy=1.25,
         bpm_pattern="^BPM",
     )
 
     assert repr(accel) == (
         "DummyAccelerator("
         f"sequence_file={sequence_file!r}, "
-        "kinetic_energy=1.25, "
+        "energy=1.25, "
         "particle='proton', "
-        "energy=2.1882720881599997, "
-        "beta=0.903412239922737, "
+        "kinetic_energy=0.31172791184000004, "
+        "beta=0.6607367953210407, "
         "bpm_pattern='^BPM', "
         "quadrupole_fringe=False, "
         "dipole_fshift=True"
@@ -91,12 +91,12 @@ def test_accelerator_repr_and_str_default_behaviour(tmp_path: Path) -> None:
     )
     assert str(accel) == (
         f"DummyAccelerator(seq_name=dummy, particle=proton, "
-        f"kinetic_energy=1.25 GeV, sequence_file={sequence_file})"
+        f"energy=1.25 GeV, sequence_file={sequence_file})"
     )
 
 
 def test_accelerator_uses_beta_for_dp_pt_conversions(tmp_path: Path) -> None:
-    accel = DummyAccelerator(sequence_file=tmp_path / "dummy.seq", kinetic_energy=1.25)
+    accel = DummyAccelerator(sequence_file=tmp_path / "dummy.seq", energy=1.25)
     dp = 0.015
 
     assert accel.pt2dp(accel.dp2pt(dp)) == pytest.approx(dp)

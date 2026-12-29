@@ -28,7 +28,7 @@ class Accelerator(ABC):
     def __init__(
         self,
         sequence_file: Path | str,
-        kinetic_energy: float,
+        energy: float,
         bpm_pattern: str = "BPM",
         particle: str = "proton",
         quadrupole_fringe: bool = False,
@@ -39,9 +39,9 @@ class Accelerator(ABC):
             raise TypeError(f"Unexpected keyword arguments: {list(kwargs)}")
         super().__init__()
         self.sequence_file = Path(sequence_file)
-        self.kinetic_energy = float(kinetic_energy)
+        self.energy = float(energy)
         self.particle = str(particle)
-        self.energy = self.kinetic_energy + particle_mass(self.particle)
+        self.kinetic_energy = self.energy - particle_mass(self.particle)
         self.beta = beta_from_energy(self.energy, self.particle)
         self.bpm_pattern = str(bpm_pattern)
         self.quadrupole_fringe = quadrupole_fringe
@@ -59,7 +59,7 @@ class Accelerator(ABC):
         return (
             f"{type(self).__name__}(seq_name={self.seq_name}, "
             f"particle={self.particle}, "
-            f"kinetic_energy={self.kinetic_energy:g} GeV, "
+            f"energy={self.energy:g} GeV, "
             f"sequence_file={self.sequence_file})"
         )
 

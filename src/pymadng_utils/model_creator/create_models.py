@@ -18,7 +18,6 @@ from omc3.model_creator import create_instance_and_model
 from pymadng_utils.accelerators import LHC, PSB, PSB_FLAT_BOTTOM_GEV
 from pymadng_utils.madx.make_sequence import make_madx_sequence
 from pymadng_utils.model_creator.madng_utils import update_model_with_madng
-from pymadng_utils.physics import PROTON_MASS_GEV
 
 if TYPE_CHECKING:
     import pathlib
@@ -56,8 +55,7 @@ def create_lhc_model(
         path: omc3 accelerator-model path for non-AFS fetch methods.
         nat_tunes: Natural fractional tunes [Q1, Q2].
         drv_tunes: Driven fractional tunes [Q1, Q2]; ``None`` skips the AC dipole.
-        energy: Total beam energy in GeV (omc3 and MAD-X ``beam, energy=`` convention); the
-            MAD-NG ``LHC`` descriptor gets ``energy - PROTON_MASS_GEV`` as kinetic energy.
+        energy: Total beam energy in GeV (omc3 and MAD-X ``beam, energy=`` convention).
         modifiers: omc3 optics modifier files.
 
     Raises:
@@ -75,7 +73,7 @@ def create_lhc_model(
     accelerator = LHC(
         beam=beam,
         sequence_file=output_dir / f"lhcb{beam}_saved.seq",
-        kinetic_energy=energy - PROTON_MASS_GEV,
+        energy=energy,
         seq_dir=1,  # beam 2 is exported as the forward beam-4 sequence (see make_madx_sequence)
     )
 

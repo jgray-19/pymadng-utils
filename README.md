@@ -3,7 +3,7 @@
 [![codecov](https://codecov.io/gh/jgray-19/pymadng-utils/graph/badge.svg?token=L1EV8MDM6M)](https://codecov.io/gh/jgray-19/pymadng-utils)
 [![Coverage](https://github.com/jgray-19/pymadng-utils/actions/workflows/coverage.yml/badge.svg)](https://github.com/jgray-19/pymadng-utils/actions/workflows/coverage.yml)
 
-> **Alpha (0.0.6).** The API may change without notice.
+> **Alpha (0.0.7).** The API may change without notice.
 
 `pymadng-utils` is a small Python library for accelerator-model workflows that cross the MAD-X/MAD-NG boundary. It provides:
 
@@ -56,7 +56,7 @@ from pymadng_utils.mad import AcceleratorMadInterface
 accelerator = LHC(
     beam=1,
     sequence_file=Path("lhcb1_saved.seq"),
-    kinetic_energy=6800.0,  # GeV; this is kinetic, not total energy
+    energy=6800.0,  # GeV, total beam energy
 )
 
 with AcceleratorMadInterface(accelerator) as interface:

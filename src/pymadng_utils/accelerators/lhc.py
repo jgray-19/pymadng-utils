@@ -33,7 +33,7 @@ class LHC(Accelerator):
         self,
         beam: int,
         sequence_file: Path | str,
-        kinetic_energy: float = 6800.0,
+        energy: float = 6800.0,
         bpm_pattern: str = BPM_PATTERN,
         particle: str = "proton",
         tune_knobs_suffix: str = "_op",
@@ -45,7 +45,7 @@ class LHC(Accelerator):
         Args:
             beam: Beam number (1 or 2)
             sequence_file: Path to sequence file
-            kinetic_energy: Particle kinetic energy in GeV (default 6800 GeV for LHC)
+            energy: Total beam energy in GeV (default 6800 GeV for LHC)
             bpm_pattern: Pattern for selecting BPMs
             particle: Type of particle (default "proton")
             tune_knobs_suffix: Suffix of the MAD-X tune knobs ``dqx_b<beam>`` / ``dqy_b<beam>``
@@ -68,7 +68,7 @@ class LHC(Accelerator):
         self.seq_dir = seq_dir
         super().__init__(
             sequence_file=sequence_file,
-            kinetic_energy=kinetic_energy,
+            energy=energy,
             bpm_pattern=bpm_pattern,
             particle=particle,
             **kwargs,
